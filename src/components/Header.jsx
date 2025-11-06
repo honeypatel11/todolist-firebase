@@ -28,7 +28,7 @@ const Header = () => {
               to="/"
               className="text-white text-2xl font-semibold tracking-wide hover:text-gray-300 transition-all"
             >
-              TaskBoard
+              TaskFlow
             </Link>
 
    

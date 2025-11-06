@@ -16,21 +16,22 @@ const SignIn = () => {
     setInput({ ...input, [e.target.id]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (input.email.trim() === "" || input.password.trim() === "") {
-      toast.error("Enter all fields correctly!");
-      return;
-    }
-    try {
-      dispatch(signInUser({ email: input.email, password: input.password }));
-      toast.success("Signed in successfully!");
-      navigate("/");
-    } catch (error) {
-      toast.error("Sign-in failed! Please try again.");
-      console.log(error);
-    }
-  };
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (input.email.trim() === "" || input.password.trim() === "") {
+    toast.error("Enter all fields correctly!");
+    return;
+  }
+
+  try {
+    await dispatch(signInUser({ email: input.email, password: input.password })).unwrap();
+    toast.success("Signed in successfully!");
+    navigate("/");
+  } catch (error) {
+    toast.error( "Sign-in failed! Please try again.");
+  }
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-black via-[#111111] to-[#1c1c1c] flex items-center justify-center px-5 font-[Poppins]">

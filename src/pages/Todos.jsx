@@ -4,7 +4,7 @@ import { addTodo, deleteTodo, fetchTodo, updateTodo } from "../features/todos/to
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { toast } from "react-toastify";
-import { Check } from "lucide-react";
+import { Check, Pencil, Trash2 } from "lucide-react";
 
 const Todos = () => {
   const [input, setInput] = useState({ task: "", priority: "" });
@@ -61,37 +61,48 @@ const Todos = () => {
 
   const handleStatusChange = (task) => {
     if (task.status === "completed") return;
-    dispatch(updateTodo({
-      uid: user.id,
-      updateId: task.id,
-      data: { ...task, status: "completed" }
-    }));
+    dispatch(
+      updateTodo({
+        uid: user.id,
+        updateId: task.id,
+        data: { ...task, status: "completed" },
+      })
+    );
     dispatch(fetchTodo(user.id));
   };
 
-  const filteredTodos = todos.filter(todo =>
-    filter === "all" ? true : filter === "active" ? todo.status !== "completed" : todo.status === "completed"
+  const filteredTodos = todos.filter((todo) =>
+    filter === "all"
+      ? true
+      : filter === "active"
+      ? todo.status !== "completed"
+      : todo.status === "completed"
   );
 
   return (
-    <div className="min-h-screen bg-black text-white flex justify-center items-center px-4 py-10 font-[Poppins]">
-      <div className="w-full max-w-4xl bg-[#111111] border border-gray-700 rounded-3xl shadow-2xl p-8">
-        <h2 className="text-center text-3xl font-semibold mb-8 tracking-wide">TaskBoard</h2>
+    <div className="min-h-screen bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-900 flex flex-col items-center py-16 px-4 text-white font-[Inter]">
+      <div className="w-full max-w-5xl">
+        <h1 className="text-5xl font-bold text-center mb-10 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+          TaskFlow
+        </h1>
 
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-5 mb-10">
+       
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col sm:flex-row gap-4 mb-8 bg-white/10 border border-white/20 rounded-2xl p-5 backdrop-blur-md shadow-xl"
+        >
           <input
-            type="text"
             id="task"
             value={input.task}
             onChange={handleChange}
-            placeholder="Enter your task..."
-            className="flex-1 bg-transparent border border-gray-600 rounded-xl p-3 text-white placeholder-gray-400 focus:border-white outline-none"
+            placeholder="Add your task..."
+            className="flex-1 p-3 rounded-xl bg-transparent border border-white/20 focus:border-cyan-400 outline-none placeholder-gray-400"
           />
           <select
             id="priority"
             value={input.priority}
             onChange={handleChange}
-            className="w-full sm:w-40 bg-transparent border border-gray-600 rounded-xl p-3 text-white focus:border-white outline-none"
+            className="bg-transparent border border-white/20 p-3 rounded-xl text-white focus:border-cyan-400 outline-none"
           >
             <option value="">Priority</option>
             <option value="low" className="text-black">Low</option>
@@ -100,20 +111,22 @@ const Todos = () => {
           </select>
           <button
             type="submit"
-            className="bg-white text-black rounded-xl px-6 py-2 font-semibold hover:bg-gray-200 transition-all"
+            className="bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold rounded-xl px-6 py-2 hover:scale-[1.03] transition-transform"
           >
-            {isEdit ? "Update Task" : "Add Task"}
+            {isEdit ? "Update" : "Add"}
           </button>
         </form>
 
-     
-        <div className="flex justify-center sm:justify-end gap-5 mb-5">
+      
+        <div className="flex justify-center gap-4 mb-10">
           {["all", "active", "completed"].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`text-sm font-semibold capitalize ${
-                filter === f ? "text-white underline" : "text-gray-400 hover:text-white"
+              className={`capitalize px-4 py-2 rounded-full text-sm font-semibold transition ${
+                filter === f
+                  ? "bg-gradient-to-r from-cyan-400 to-blue-500 text-black"
+                  : "text-gray-400 hover:text-white hover:bg-white/10"
               }`}
             >
               {f}
@@ -121,99 +134,77 @@ const Todos = () => {
           ))}
         </div>
 
-      
-<div className="overflow-x-auto">
-  <table className="w-full border border-gray-700 rounded-2xl overflow-hidden shadow-lg">
-    <thead className="bg-gradient-to-r from-gray-800 to-gray-900 border-b border-gray-700 text-gray-300 uppercase text-sm tracking-wide">
-      <tr>
-        <th className="py-4 px-5 text-left">Task</th>
-        <th className="py-4 px-5 text-left">Priority</th>
-        <th className="py-4 px-5 text-left">Status</th>
-        <th className="py-4 px-5 text-center">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {filteredTodos.length === 0 ? (
-        <tr>
-          <td colSpan="4" className="text-center py-8 text-gray-500 italic">
-            No tasks found
-          </td>
-        </tr>
-      ) : (
-        filteredTodos.map((todo) => (
-          <tr
-            key={todo.id}
-            className="border-b border-gray-800 hover:bg-gradient-to-r hover:from-gray-800 hover:to-gray-700 transition-all duration-200"
-          >
-    
-            <td className="py-4 px-5 font-medium text-gray-200">
-              {todo.task}
-            </td>
-
-        
-            <td className="py-4 px-5">
-              <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                  todo.priority === "high"
-                    ? "bg-red-500/20 text-red-400 border border-red-500/30"
-                    : todo.priority === "medium"
-                    ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
-                    : "bg-green-500/20 text-green-400 border border-green-500/30"
-                }`}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredTodos.length === 0 ? (
+            <p className="text-center text-gray-500 col-span-full italic">
+              No tasks found
+            </p>
+          ) : (
+            filteredTodos.map((todo) => (
+              <div
+                key={todo.id}
+                className="bg-white/10 border border-white/20 rounded-2xl p-5 shadow-lg backdrop-blur-md hover:bg-white/20 transition"
               >
-                {todo.priority}
-              </span>
-            </td>
+                <div className="flex justify-between items-start">
+                  <h3 className="text-lg font-semibold mb-2">{todo.task}</h3>
+                  <span
+                    className={`text-xs px-3 py-1 rounded-full ${
+                      todo.priority === "high"
+                        ? "bg-red-500/20 text-red-400 border border-red-400/30"
+                        : todo.priority === "medium"
+                        ? "bg-yellow-500/20 text-yellow-400 border border-yellow-400/30"
+                        : "bg-green-500/20 text-green-400 border border-green-400/30"
+                    }`}
+                  >
+                    {todo.priority}
+                  </span>
+                </div>
 
-            <td className="py-4 px-5">
-              <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                  todo.status === "completed"
-                    ? "bg-green-500/20 text-green-400 border border-green-500/30"
-                    : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                }`}
-              >
-                {todo.status}
-              </span>
-            </td>
-            <td className="py-4 px-5 text-center flex justify-center gap-5">
-              {todo.status !== "completed" && (
-                <button
-                  onClick={() => handleStatusChange(todo)}
-                  className="text-green-400 hover:text-green-200 transition"
-                  title="Mark as complete"
+                <p
+                  className={`text-sm mt-2 ${
+                    todo.status === "completed"
+                      ? "text-green-400"
+                      : "text-blue-400"
+                  }`}
                 >
-                  <Check size={18} />
-                </button>
-              )}
-              {todo.status !== "completed" && (
-                <button
-                  onClick={() => setUpdateId(todo.id)}
-                  className="text-yellow-400 hover:text-yellow-200 transition"
-                  title="Edit"
-                >
-                  <i className="bi bi-pencil-square"></i>
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  dispatch(deleteTodo({ uid: user.id, deleteId: todo.id }));
-                  toast.success("Task deleted successfully!");
-                  dispatch(fetchTodo(user.id));
-                }}
-                className="text-red-400 hover:text-red-200 transition"
-                title="Delete"
-              >
-                <i className="bi bi-trash3"></i>
-              </button>
-            </td>
-          </tr>
-        ))
-      )}
-    </tbody>
-  </table>
-</div>
+                  {todo.status}
+                </p>
 
+                <div className="flex justify-end mt-4 gap-4">
+                  {todo.status !== "completed" && (
+                    <button
+                      onClick={() => handleStatusChange(todo)}
+                      title="Mark as complete"
+                      className="text-green-400 hover:text-green-200 transition"
+                    >
+                      <Check size={18} />
+                    </button>
+                  )}
+                  {todo.status !== "completed" && (
+                    <button
+                      onClick={() => setUpdateId(todo.id)}
+                      title="Edit task"
+                      className="text-yellow-400 hover:text-yellow-200 transition"
+                    >
+                      <Pencil size={18} />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      dispatch(deleteTodo({ uid: user.id, deleteId: todo.id }));
+                      toast.success("Task deleted successfully!");
+                      dispatch(fetchTodo(user.id));
+                    }}
+                    title="Delete task"
+                    className="text-red-400 hover:text-red-200 transition"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

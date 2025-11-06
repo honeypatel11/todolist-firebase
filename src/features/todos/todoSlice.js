@@ -3,18 +3,23 @@ import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithP
 import { auth, db, provider } from "../../config/firebase";
 import { addDoc, collection, deleteDoc, doc, getDocs, updateDoc } from "firebase/firestore";
 
-export const signInUser = createAsyncThunk('signInUser', async ({ email, password }) => {
+export const signInUser = createAsyncThunk(
+  "signInUser",
+  async ({ email, password }, { rejectWithValue }) => {
     try {
-        const { user } = await signInWithEmailAndPassword(auth, email, password)
-        return {
-            id: user.uid,
-            name: user.displayName,
-            email: user.email
-        }
+      const { user } = await signInWithEmailAndPassword(auth, email, password);
+      return {
+        id: user.uid,
+        name: user.displayName,
+        email: user.email,
+      };
     } catch (error) {
-        console.log(error);
+      console.error("Sign-in error:", error.message);
+      // 👇 Reject the promise with a clear message
+      return rejectWithValue(error.message);
     }
-})
+  }
+);
 
 export const signInWithGoogle = createAsyncThunk('signInWithGoogle', async () => {
     try {

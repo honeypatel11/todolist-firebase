@@ -6,8 +6,8 @@ import SignIn from "./pages/SignIn"
 import ProtectedRoute from "./components/ProtectedRoute"
 import { useSelector } from "react-redux"
 import { ToastContainer } from "react-toastify"
-import ErrorPage from "./pages/Errorpage"
 import Header from "./components/Header"
+import ErrorPage from "./pages/ErrorPage"
 
 
 const App = () => {
